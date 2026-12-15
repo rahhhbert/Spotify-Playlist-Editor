@@ -35,6 +35,8 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
+/* make the hidden attribute always win: the paging script hides songs and the pager
+   with it, and rules like display: flex would otherwise keep them on screen */
 [hidden] {
     display: none !important;
 }
@@ -127,6 +129,7 @@ h2 {
     align-items: baseline;
     gap: var(--gutter);
     padding: 64px var(--gutter);
+    /* when the paging script scrolls back to a section, stop below the 80px sticky header */
     scroll-margin-top: 80px;
 }
 
@@ -258,6 +261,7 @@ button:hover {
     margin: 0;
 }
 
+/* hint shown until songs are loaded; it disappears once the list has any songs in it */
 #checkbox-select-song-source:empty::before {
     content: "pick a playlist above and press select.";
     grid-column: 1 / -1;
@@ -318,6 +322,8 @@ button:hover {
     gap: 18px;
 }
 
+/* 20 songs or fewer: the script adds no page buttons, so drop the empty row
+   and leave just the status line */
 .pager-pages:empty {
     display: none;
 }
