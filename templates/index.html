@@ -48,7 +48,13 @@
 
         <section class="row">
             <h2>songs</h2>
-            <form id="checkbox-select-song-source"></form>
+            <div class="songs">
+                <form id="checkbox-select-song-source"></form>
+                <nav class="pager" id="songPager" aria-label="song pages" hidden>
+                    <div class="pager-pages"></div>
+                    <p class="pager-status"></p>
+                </nav>
+            </div>
         </section>
 
         <section class="row">
@@ -71,6 +77,96 @@
     <script src="static/getSourcePlaylist.js" defer></script>
     <script src="static/listTargetPlaylists.js"></script>
     <script src="static/transferSongs.js" defer></script>
+    <script>
+        // Shows the fetched songs 20 per page. Songs on other pages are only hidden,
+        // so anything ticked there is still included in the transfer.
+        (() => {
+            const PAGE_SIZE = 20;
+            const list = document.getElementById("checkbox-select-song-source");
+            const pager = document.getElementById("songPager");
+            const pageLinks = pager.querySelector(".pager-pages");
+            const status = pager.querySelector(".pager-status");
+            let current = 0;
+
+            function pageButton(label, page, { disabled = false, isCurrent = false } = {}) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = label;
+                button.disabled = disabled;
+                if (isCurrent) button.setAttribute("aria-current", "page");
+                button.addEventListener("click", () => goTo(page));
+                return button;
+            }
+
+            // First page, last page and the pages either side of the current one; null marks a gap.
+            function visiblePages(total) {
+                const keep = [...new Set([0, current - 1, current, current + 1, total - 1])]
+                    .filter(page => page >= 0 && page < total)
+                    .sort((a, b) => a - b);
+                const pages = [];
+                let previous = -1;
+                for (const page of keep) {
+                    if (page - previous === 2) pages.push(page - 1);
+                    else if (page - previous > 2) pages.push(null);
+                    pages.push(page);
+                    previous = page;
+                }
+                return pages;
+            }
+
+            function updateStatus() {
+                const count = list.children.length;
+                const first = current * PAGE_SIZE + 1;
+                const last = Math.min(first + PAGE_SIZE - 1, count);
+                const selected = list.querySelectorAll("input:checked").length;
+                status.textContent = `${selected} selected · ${first}–${last} of ${count}`;
+            }
+
+            function render() {
+                const rows = [...list.children];
+                const total = Math.ceil(rows.length / PAGE_SIZE);
+                current = Math.min(current, Math.max(total - 1, 0));
+
+                rows.forEach((row, i) => {
+                    row.hidden = Math.floor(i / PAGE_SIZE) !== current;
+                });
+
+                pager.hidden = rows.length === 0;
+                pageLinks.replaceChildren();
+                if (total > 1) {
+                    pageLinks.append(pageButton("← prev", current - 1, { disabled: current === 0 }));
+                    for (const page of visiblePages(total)) {
+                        if (page === null) {
+                            const gap = document.createElement("span");
+                            gap.className = "pager-gap";
+                            gap.textContent = "…";
+                            pageLinks.append(gap);
+                        } else {
+                            pageLinks.append(pageButton(String(page + 1), page, { isCurrent: page === current }));
+                        }
+                    }
+                    pageLinks.append(pageButton("next →", current + 1, { disabled: current === total - 1 }));
+                }
+                updateStatus();
+            }
+
+            function goTo(page) {
+                current = page;
+                render();
+                if (list.getBoundingClientRect().top < 80) {
+                    list.closest("section").scrollIntoView({ behavior: "smooth" });
+                }
+            }
+
+            // The list only changes when a new playlist is loaded, so start again from page 1.
+            new MutationObserver(() => {
+                current = 0;
+                render();
+            }).observe(list, { childList: true });
+
+            list.addEventListener("change", updateStatus);
+        })();
+    </script>
 </body>
 
 </html>
