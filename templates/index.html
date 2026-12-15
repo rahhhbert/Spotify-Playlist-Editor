@@ -4,53 +4,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spotift Playlist Transfer Tool</title>
+    <title>Spotify Playlist Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300..700&family=Gaegu:wght@700&display=swap">
     <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
-    <h1>Spotify Playlist Editor</h1>
-    <p3> Please take into disclaimer that only 100 songs max can be used per use due to Spotify's recent API changes.</p3>
-</body>
-<div>
-    <h4>Guide</h4>
-    <a href="/login">#1. Login to Spotify</a> <br>
-    <p1> #2. Select source playlist.<br>
-    #3. Select songs from source playlist. <br>
-    #4. Choose your target playlist. <br>
-    #5. Press "Confirm" </p1>
+    <header class="site-header">
+        <a class="wordmark" href="/">playlist editor</a>
+        <nav>
+            <a href="/login">log in to spotify</a>
+        </nav>
+    </header>
 
-</div>
-<div>
-    <br></br>
-    <select id="allPlaylists">
-        <option value="example"> choose a playlist </option>
-    </select>
+    <main>
+        <section class="hero">
+            <h1>spotify playlist editor</h1>
+            <p class="note">up to 100 songs per transfer, due to spotify's recent api changes.</p>
+        </section>
+
+        <section class="row guide">
+            <h2>guide</h2>
+            <ol class="steps">
+                <li><a href="/login">log in</a><span>to spotify</span></li>
+                <li><strong>from</strong><span>choose a source playlist</span></li>
+                <li><strong>songs</strong><span>tick the ones to move</span></li>
+                <li><strong>to</strong><span>choose a target playlist</span></li>
+                <li><strong>confirm</strong><span>songs are added</span></li>
+            </ol>
+        </section>
+
+        <section class="row">
+            <h2>from</h2>
+            <div class="controls">
+                <select id="allPlaylists">
+                    <option value="example">choose a playlist</option>
+                </select>
+                <button id="selectSourcePlaylist">select</button>
+            </div>
+        </section>
+
+        <section class="row">
+            <h2>songs</h2>
+            <form id="checkbox-select-song-source"></form>
+        </section>
+
+        <section class="row">
+            <h2>to</h2>
+            <div class="controls">
+                <select id="allTargetPlaylists">
+                    <option value="example1">choose a playlist</option>
+                </select>
+                <button id="selectTargetPlaylist">confirm</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <span class="wordmark">playlist editor</span>
+        <p>only playlists you own can be read or edited, per spotify's february 2026 api policy.</p>
+    </footer>
+
     <script src="static/getPlaylists.js"></script>
-</div>
-
-<div id = "selectSource_button">
-    <button id="selectSourcePlaylist">Select</button>
     <script src="static/getSourcePlaylist.js" defer></script>
-</div>
-
-<div>
-    <p>All Songs</p>
-    <form id="checkbox-select-song-source">
-    
-</div>
-
-
-<div>
-    <br></br>
-    <select id="allTargetPlaylists">
-        <option value="example1"> choose a playlist </option>
-    </select>
     <script src="static/listTargetPlaylists.js"></script>
-</div>
-
-<div id = "selectTarget_button">
-    <button id="selectTargetPlaylist">Select</button>
     <script src="static/transferSongs.js" defer></script>
-</div>
-</html> 
+</body>
+
+</html>
