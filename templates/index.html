@@ -15,6 +15,7 @@
     <header class="site-header">
         <a class="wordmark" href="/">playlist editor</a>
         <nav>
+            <!-- /login (main.py) sends you to spotify's sign-in page, then back here -->
             <a href="/login">log in to spotify</a>
         </nav>
     </header>
@@ -39,9 +40,11 @@
         <section class="row">
             <h2>from</h2>
             <div class="controls">
+                <!-- getPlaylists.js fills this with your playlists, after the placeholder -->
                 <select id="allPlaylists">
                     <option value="example">choose a playlist</option>
                 </select>
+                <!-- getSourcePlaylist.js: loads the chosen playlist's songs into the list below -->
                 <button id="selectSourcePlaylist">select</button>
             </div>
         </section>
@@ -49,7 +52,9 @@
         <section class="row">
             <h2>songs</h2>
             <div class="songs">
+                <!-- getSourcePlaylist.js adds one tick box per song here -->
                 <form id="checkbox-select-song-source"></form>
+                <!-- the paging script at the bottom fills and shows this once songs load -->
                 <nav class="pager" id="songPager" aria-label="song pages" hidden>
                     <div class="pager-pages"></div>
                     <p class="pager-status"></p>
@@ -60,9 +65,12 @@
         <section class="row">
             <h2>to</h2>
             <div class="controls">
+                <!-- listTargetPlaylists.js fills this with every playlist except the source one,
+                     keeping the placeholder first, and refills it when the source changes -->
                 <select id="allTargetPlaylists">
                     <option value="example1">choose a playlist</option>
                 </select>
+                <!-- transferSongs.js: adds every ticked song, on any page, to the chosen playlist -->
                 <button id="selectTargetPlaylist">confirm</button>
             </div>
         </section>
@@ -73,9 +81,13 @@
         <p>only playlists you own can be read or edited, per spotify's february 2026 api policy.</p>
     </footer>
 
+    <!-- fills the "from" dropdown with your playlists -->
     <script src="static/getPlaylists.js"></script>
+    <!-- "select" button: fetches the source playlist's songs and lists them as tick boxes -->
     <script src="static/getSourcePlaylist.js" defer></script>
+    <!-- fills the "to" dropdown, leaving out whichever playlist is picked as the source -->
     <script src="static/listTargetPlaylists.js"></script>
+    <!-- "confirm" button: sends the ticked songs to the target playlist -->
     <script src="static/transferSongs.js" defer></script>
     <script>
         // Shows the fetched songs 20 per page. Songs on other pages are only hidden,
@@ -86,8 +98,10 @@
             const pager = document.getElementById("songPager");
             const pageLinks = pager.querySelector(".pager-pages");
             const status = pager.querySelector(".pager-status");
-            let current = 0;
+            let current = 0; // page being shown, counted from 0
 
+            // Makes one pager button that jumps to `page` when clicked.
+            // `isCurrent` marks the page being shown so the CSS can make it bold.
             function pageButton(label, page, { disabled = false, isCurrent = false } = {}) {
                 const button = document.createElement("button");
                 button.type = "button";
@@ -98,7 +112,9 @@
                 return button;
             }
 
-            // First page, last page and the pages either side of the current one; null marks a gap.
+            // Picks which page numbers to show so long playlists stay short, e.g. 1 … 5 6 7 … 13.
+            // Keeps the first page, last page and the pages either side of the current one;
+            // null marks a gap that is drawn as "…".
             function visiblePages(total) {
                 const keep = [...new Set([0, current - 1, current, current + 1, total - 1])]
                     .filter(page => page >= 0 && page < total)
@@ -106,7 +122,7 @@
                 const pages = [];
                 let previous = -1;
                 for (const page of keep) {
-                    if (page - previous === 2) pages.push(page - 1);
+                    if (page - previous === 2) pages.push(page - 1); // gap of one page: show it rather than "…"
                     else if (page - previous > 2) pages.push(null);
                     pages.push(page);
                     previous = page;
@@ -114,6 +130,8 @@
                 return pages;
             }
 
+            // Writes the grey status line, e.g. "3 selected · 21–40 of 87".
+            // The selected count includes ticked songs on every page, not just this one.
             function updateStatus() {
                 const count = list.children.length;
                 const first = current * PAGE_SIZE + 1;
@@ -122,15 +140,19 @@
                 status.textContent = `${selected} selected · ${first}–${last} of ${count}`;
             }
 
+            // Shows the current page's songs and rebuilds the pager to match.
             function render() {
                 const rows = [...list.children];
                 const total = Math.ceil(rows.length / PAGE_SIZE);
+                // Keep the page number in range, e.g. after a shorter playlist loads.
                 current = Math.min(current, Math.max(total - 1, 0));
 
+                // Hide every song that isn't on the current page.
                 rows.forEach((row, i) => {
                     row.hidden = Math.floor(i / PAGE_SIZE) !== current;
                 });
 
+                // No songs, no pager. Page buttons only appear when there is more than one page.
                 pager.hidden = rows.length === 0;
                 pageLinks.replaceChildren();
                 if (total > 1) {
@@ -150,6 +172,8 @@
                 updateStatus();
             }
 
+            // Switches to another page. If the top of the list has scrolled under the
+            // 80px sticky header, scrolls back up so the new page starts at its first song.
             function goTo(page) {
                 current = page;
                 render();
@@ -158,12 +182,14 @@
                 }
             }
 
+            // Watches for getSourcePlaylist.js swapping the songs in or out.
             // The list only changes when a new playlist is loaded, so start again from page 1.
             new MutationObserver(() => {
                 current = 0;
                 render();
             }).observe(list, { childList: true });
 
+            // Keeps the "selected" count up to date as boxes are ticked or unticked.
             list.addEventListener("change", updateStatus);
         })();
     </script>
