@@ -15,8 +15,17 @@
     <header class="site-header">
         <a class="wordmark" href="/">playlist editor</a>
         <nav>
-            <!-- /login (main.py) sends you to spotify's sign-in page, then back here -->
-            <a href="/login">log in to spotify</a>
+            <!-- /login (main.py) sends you to spotify's sign-in page, then back here.
+                 getUsername.js hides this link once you're logged in -->
+            <a id="loginLink" href="/login">log in to spotify</a>
+            <!-- getUsername.js puts your spotify name here and shows it once you're logged in.
+                 clicking it opens the menu below; clicking elsewhere or pressing Esc closes it
+                 (built-in popover behaviour, no script) -->
+            <button class="account" id="accountName" popovertarget="account-menu" hidden></button>
+            <div class="account-menu" id="account-menu" popover>
+                <!-- /logout is the route you're adding in main.py -->
+                <a href="/logout">log out</a>
+            </div>
         </nav>
     </header>
 
@@ -81,6 +90,8 @@
         <p>only playlists you own can be read or edited, per spotify's february 2026 api policy.</p>
     </footer>
 
+    <!-- shows your spotify name in the header once you're logged in -->
+    <script src="static/getUsername.js"></script>
     <!-- fills the "from" dropdown with your playlists -->
     <script src="static/getPlaylists.js"></script>
     <!-- "select" button: fetches the source playlist's songs and lists them as tick boxes -->
