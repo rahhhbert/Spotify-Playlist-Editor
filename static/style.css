@@ -282,11 +282,59 @@ button:hover {
     content: "\2192";
     display: inline-block;
     margin-left: 0.6em;
-    transition: transform 0.3s;
+    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .controls button:hover::after {
     transform: translateX(3px);
+}
+
+/* press feedback: shrink and push the arrow while held, spring back on release */
+.controls button {
+    transition: opacity 0.3s, transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.controls button:active {
+    transform: scale(0.95);
+    transition-duration: 0.3s, 0.05s;
+}
+
+.controls button:active::after {
+    transform: translateX(7px);
+    transition-duration: 0.05s;
+}
+
+/* shown by transferSongs.js once the server confirms the transfer */
+.transfer-note {
+    margin: 12px 0 0;
+    color: var(--ink);
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    animation: note-in 0.2s ease-out;
+}
+
+@keyframes note-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .controls button,
+    .controls button::after {
+        transition: opacity 0.3s;
+    }
+
+    .controls button:active,
+    .controls button:active::after,
+    .controls button:hover::after {
+        transform: none;
+    }
+
+    .transfer-note {
+        animation: none;
+    }
 }
 
 
