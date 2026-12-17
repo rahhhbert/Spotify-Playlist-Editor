@@ -4,7 +4,9 @@ async function TransferSongs() {
         let target_id = null
         const confirmButton = document.getElementById('selectTargetPlaylist');
         confirmButton.addEventListener('click', async () => {
-            event.preventDefault(); 
+            event.preventDefault();
+            const successText = document.getElementById("transferSuccess")
+            successText.hidden = true
             const checkedBoxes = document.querySelectorAll('input[name="source_tracks"]:checked');
             const selectedSongID = Array.from(checkedBoxes).map(cb => cb.value);
             
@@ -24,7 +26,10 @@ async function TransferSongs() {
                 });
                 const result = await response.json();
                 console.log(result);
-                
+                if (response.ok) {
+                    successText.hidden = false;
+                }
+
             }
             catch (error) {
                 console.error('Error sending request:', error);
