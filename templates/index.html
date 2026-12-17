@@ -73,14 +73,18 @@
 
         <section class="row">
             <h2>to</h2>
-            <div class="controls">
-                <!-- listTargetPlaylists.js fills this with every playlist except the source one,
-                     keeping the placeholder first, and refills it when the source changes -->
-                <select id="allTargetPlaylists">
-                    <option value="example1">choose a playlist</option>
-                </select>
-                <!-- transferSongs.js: adds every ticked song, on any page, to the chosen playlist -->
-                <button id="selectTargetPlaylist">confirm</button>
+            <div class="target">
+                <div class="controls">
+                    <!-- listTargetPlaylists.js fills this with every playlist except the source one,
+                         keeping the placeholder first, and refills it when the source changes -->
+                    <select id="allTargetPlaylists">
+                        <option value="example1">choose a playlist</option>
+                    </select>
+                    <!-- transferSongs.js: adds every ticked song, on any page, to the chosen playlist -->
+                    <button id="selectTargetPlaylist">confirm</button>
+                </div>
+                <!-- transferSongs.js shows this once the server confirms the songs were added -->
+                <p class="transfer-note" id="transferSuccess" hidden>songs added successfully</p>
             </div>
         </section>
     </main>
