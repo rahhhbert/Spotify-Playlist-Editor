@@ -25,6 +25,15 @@ script_dir = os.path.dirname(os.path.abspath(__file__))
 file_path = os.path.join(script_dir, ".cache") 
     
 app.mount("/static", StaticFiles(directory="static", html=True), name="static")
+
+# Make the browser check for newer static files on every page load (cheap when unchanged),
+# so edits to CSS/JS always show up without a hard reload.
+@app.middleware("http")
+async def no_cache_static(request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 templates = Jinja2Templates(directory="templates")
 
 scope = "playlist-read-private user-library-read playlist-modify-public playlist-modify-private playlist-read-collaborative user-library-modify playlist-read-collaborative"
