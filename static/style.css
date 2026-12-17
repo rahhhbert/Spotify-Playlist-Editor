@@ -93,10 +93,48 @@ h2 {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
 }
 
-.site-header nav a {
+.site-header nav a,
+.account {
     color: var(--ink);
     font-size: 16px;
     letter-spacing: 0.12em;
+}
+
+.account {
+    font-weight: 400;
+}
+
+.account::after {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 7px;
+    margin-left: 0.6em;
+    vertical-align: middle;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: transform 0.3s;
+}
+
+/* flip the arrow while the log-out menu is open */
+.account:has(+ .account-menu:popover-open)::after {
+    transform: rotate(180deg);
+}
+
+/* pinned just under the name; the header is sticky, so this spot never moves */
+.account-menu {
+    inset: 72px var(--gutter) auto auto;
+    min-width: 160px;
+    margin: 0;
+    padding: 8px 0;
+    border: 0;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.site-header .account-menu a {
+    display: block;
+    padding: 10px 20px;
+    font-size: 14px;
 }
 
 
@@ -416,7 +454,12 @@ button:hover {
         height: 64px;
     }
 
-    .site-header nav a {
+    .account-menu {
+        top: 56px;
+    }
+
+    .site-header nav a,
+    .account {
         font-size: 14px;
     }
 
