@@ -83,8 +83,9 @@
                     <!-- transferSongs.js: adds every ticked song, on any page, to the chosen playlist -->
                     <button id="selectTargetPlaylist">confirm</button>
                 </div>
-                <!-- transferSongs.js shows this once the server confirms the songs were added -->
-                <p class="transfer-note" id="transferSuccess" hidden>songs added successfully</p>
+                <!-- transferSongs.js writes the outcome of confirm here: "no songs are selected…" or
+                     "songs added successfully". aria-live makes screen readers announce it -->
+                <p class="transfer-note" id="transferNote" aria-live="polite" hidden></p>
             </div>
         </section>
     </main>
@@ -215,6 +216,21 @@
             // Keeps the "selected" count up to date as boxes are ticked or unticked.
             list.addEventListener("change", updateStatus);
         })();
+    </script>
+    <!-- Press animation for "select" and "confirm": each click plays the CSS .pressed animation once,
+         in full. Pure CSS :active only lasts while the button is held, so a quick tap showed nothing. -->
+    <script>
+        document.querySelectorAll(".controls button").forEach(button => {
+            button.addEventListener("click", () => {
+                button.classList.remove("pressed");
+                void button.offsetWidth; // forces the browser to notice the removal, so a fast second click replays it
+                button.classList.add("pressed");
+            });
+            // Clear the class once the button's own animation ends (the arrow's ::after fires its own event too)
+            button.addEventListener("animationend", event => {
+                if (!event.pseudoElement) button.classList.remove("pressed");
+            });
+        });
     </script>
 </body>
 
