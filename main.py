@@ -9,6 +9,7 @@ from spotipy.oauth2 import SpotifyOAuth
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 from pydantic import BaseModel
+from pathlib import Path
 
 load_dotenv()
 app = FastAPI()
@@ -20,6 +21,8 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
+script_dir = os.path.dirname(os.path.abspath(__file__))
+file_path = os.path.join(script_dir, ".cache") 
     
 app.mount("/static", StaticFiles(directory="static", html=True), name="static")
 templates = Jinja2Templates(directory="templates")
@@ -44,7 +47,6 @@ class TargetPlaylistData(BaseModel):
     target_playlist_id: str
     selected_song_ids: list[str]
 
-
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
     return templates.TemplateResponse(
@@ -60,6 +62,18 @@ async def login():
 async def callback(code: str):
     sp_oauth.get_access_token(code)
     return RedirectResponse("/") 
+
+@app.get("/logout")
+async def logout():
+    if os.path.isfile(file_path):
+        print(f"Found: {file_path}")
+        os.remove(file_path)
+    return RedirectResponse("/") 
+
+@app.get("/api/getusername")
+async def getusername():
+    return sp.current_user()
+    
 
 @app.get("/api/getallplaylists")
 async def list_all_playlist():
@@ -106,6 +120,7 @@ async def transfer_songs(data: TargetPlaylistData):
     track_ids = data.selected_song_ids
     sp.playlist_add_items(data.target_playlist_id, track_ids)
     return {"added": len(track_ids), "target_id": data.target_playlist_id}
+
 
 
 
