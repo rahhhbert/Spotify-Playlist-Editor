@@ -148,7 +148,7 @@
                 const first = current * PAGE_SIZE + 1;
                 const last = Math.min(first + PAGE_SIZE - 1, count);
                 const selected = list.querySelectorAll("input:checked").length;
-                status.textContent = `${selected} selected · ${first}–${last} of ${count}`;
+                status.textContent = `${selected}/100 items selected · ${first}–${last} of ${count}`;
             }
 
             // Shows the current page's songs and rebuilds the pager to match.
