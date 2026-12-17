@@ -289,22 +289,36 @@ button:hover {
     transform: translateX(3px);
 }
 
-/* press feedback: shrink and push the arrow while held, spring back on release */
-.controls button {
-    transition: opacity 0.3s, transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+/* press feedback: the click script in index.html adds .pressed, which plays one full
+   squeeze-and-arrow-push, however briefly the button was pressed (a trackpad tap is ~5ms) */
+.controls button.pressed {
+    animation: press 0.25s ease-out;
 }
 
-.controls button:active {
-    transform: scale(0.95);
-    transition-duration: 0.3s, 0.05s;
+.controls button.pressed::after {
+    animation: nudge 0.25s ease-out;
 }
 
-.controls button:active::after {
-    transform: translateX(7px);
-    transition-duration: 0.05s;
+/* only the middle frame is given, so both start and end at their resting position */
+@keyframes press {
+    35% {
+        transform: scale(0.92);
+    }
 }
 
-/* shown by transferSongs.js once the server confirms the transfer */
+@keyframes nudge {
+    35% {
+        transform: translateX(8px);
+    }
+}
+
+/* transferSongs.js disables confirm while a transfer runs: greyed out, can't be clicked */
+.controls button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* transferSongs.js writes the outcome of confirm here */
 .transfer-note {
     margin: 12px 0 0;
     color: var(--ink);
@@ -321,19 +335,14 @@ button:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .controls button,
-    .controls button::after {
-        transition: opacity 0.3s;
-    }
-
-    .controls button:active,
-    .controls button:active::after,
-    .controls button:hover::after {
-        transform: none;
-    }
-
+    .controls button.pressed,
+    .controls button.pressed::after,
     .transfer-note {
         animation: none;
+    }
+
+    .controls button:hover::after {
+        transform: none;
     }
 }
 
