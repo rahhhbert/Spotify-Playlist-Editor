@@ -196,6 +196,14 @@
             // Watches for getSourcePlaylist.js swapping the songs in or out.
             // The list only changes when a new playlist is loaded, so start again from page 1.
             new MutationObserver(() => {
+                // Duplicate songs share a Spotify id, so their labels would all point at the first copy.
+                // Give every tick box its own id and point its label at it. The value (the Spotify id) is untouched.
+                [...list.children].forEach((row, i) => {
+                    const input = row.querySelector("input");
+                    const label = row.querySelector("label");
+                    input.id = `song-${i + 1}`;
+                    label.htmlFor = input.id;
+                });
                 current = 0;
                 render();
             }).observe(list, { childList: true });
