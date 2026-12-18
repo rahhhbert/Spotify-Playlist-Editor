@@ -10,8 +10,6 @@ Picking a source playlist, ticking two songs and adding them to another playlist
 
 ![demo](docs/demo.gif)
 
-![screenshot](docs/screenshot.jpg)
-
 
 HOW TO NAVIGATE:
 
