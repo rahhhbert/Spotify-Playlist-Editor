@@ -2,6 +2,7 @@
 > [!NOTE]
 > **This project is no longer being updated.** Spotify has since added native multi-select inside playlists, which covers what this app was built to do. The repo stays up as a finished project, and the setup steps below still work if you want to run it yourself.
 
+> **As of Spotify's February 2026 API policy change, this app only works on playlists you own. Anything that isn't yours — saved playlists from other users, Spotify-generated ones — can't be read or modified.
 ![trailer](docs/trailer.gif)
 
 This project serves mainly for one purpose and its to edit between Spotify playlists for better user flow.  
@@ -39,10 +40,4 @@ Built with FastAPI, spotipy and plain HTML/CSS/JS. Needs Python 3.9+ and a Spoti
 3. Copy `.env.example` to `.env` and fill in your app's client id and secret.
 4. Start the server: `uvicorn main:app --reload`
 5. Open http://127.0.0.1:8000 and log in to Spotify.
-
-## DISCLAIMER
-As of Spotify's February 2026 API policy change, this app only works on playlists
-you own. Anything that isn't yours — saved playlists from other users,
-Spotify-generated ones — can't be read or modified.
-
 
