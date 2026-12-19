@@ -1,7 +1,7 @@
 # Spotify-Playlist-Editor
 > [!NOTE]
 > **This project is no longer being updated.** Spotify has since added native multi-select inside playlists, which covers what this app was built to do. The repo stays up as a finished project, and the setup steps below still work if you want to run it yourself.
-
+> **
 > **As of Spotify's February 2026 API policy change, this app only works on playlists you own. Anything that isn't yours — saved playlists from other users, Spotify-generated ones — can't be read or modified.
 ![trailer](docs/trailer.gif)
 
